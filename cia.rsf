@@ -1,0 +1,68 @@
+BasicInfo:
+  Title: "Kasumi 2DS Controller"
+  CompanyCode: "00"
+  ProductCode: "CTR-P-K2DC"
+  ContentType: Application
+  Logo: Homebrew
+
+RomFs:
+  RootPath: "romfs"
+
+TitleInfo:
+  UniqueId: 0xA2D2C
+  Category: Application
+
+CardInfo:
+  MediaSize: 128MB
+  MediaType: Card1
+  CardDevice: None
+
+Option:
+  UseOnSD: true
+  FreeProductCode: true
+  MediaFootPadding: false
+  EnableCrypt: false
+  EnableCompress: true
+
+AccessControlInfo:
+  FileSystemAccess:
+    - DirectSdmc
+    - DirectSdmcWrite
+  IdealProcessor: 0
+  AffinityMask: 1
+  Priority: 16
+  MaxCpu: 0x9E
+  DisableDebug: false
+  EnableForceDebug: false
+  CanWriteSharedPage: false
+  CanUsePrivilegedPriority: false
+  CanUseNonAlphabetAndNumber: false
+  PermitMainFunctionArgument: false
+  CanShareDeviceMemory: false
+  RunnableOnSleep: false
+  SpecialMemoryArrange: false
+  CoreVersion: 2
+  DescVersion: 2
+  ReleaseKernelMajor: "02"
+  ReleaseKernelMinor: "33"
+  MemoryType: Application
+  HandleTableSize: 512
+  SystemModeExt: Legacy
+  CpuSpeed: 268MHz
+  EnableL2Cache: false
+  CanAccessCore2: false
+  ServiceAccessControl:
+    - APT:U
+    - gsp::Gpu
+    - hid:USER
+    - fs:USER
+    - csnd:SND
+  SystemCallAccess:
+    ControlMemory: 1
+    ExitProcess: 3
+    ExitThread: 9
+    SleepThread: 10
+    GetSystemTick: 40
+    SendSyncRequest: 50
+    GetProcessId: 53
+    GetThreadId: 55
