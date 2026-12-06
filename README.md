@@ -27,3 +27,5 @@ El proyecto requiere devkitARM y libctru de devkitPro. GitHub Actions compila el
 ## Estado y límites
 
 Prototipo inicial en desarrollo. Esta aplicación solo prueba controles localmente en la Nintendo 2DS original; no ejecuta GeForce NOW ni recibe vídeo.
+
+El flujo de GitHub Actions genera también un paquete instalable `.cia` para FBI.
