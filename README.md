@@ -2,7 +2,7 @@
 
 Aplicación Homebrew independiente para Nintendo 2DS original.
 
-Este proyecto comienza con una pantalla de diagnóstico para comprobar los botones físicos de la consola. La interfaz está inspirada en la organización de menús de aplicaciones de streaming, pero no copia recursos de Kasumi ni incluye streaming en esta primera versión.
+Este proyecto comienza con una pantalla de diagnóstico para comprobar los botones físicos de la consola. La interfaz está inspirada en la organización de menús de aplicaciones de streaming, pero no copia recursos de terceros ni incluye streaming.
 
 ## Primera versión
 
@@ -11,16 +11,18 @@ Este proyecto comienza con una pantalla de diagnóstico para comprobar los boton
 - Instrucciones en la pantalla inferior.
 - Salida de la aplicación con START.
 
-## Estructura
+## Archivos de compilación
 
-- `source/main.c`: programa principal.
-- `Makefile`: configuración de compilación con devkitPro/libctru.
-- `.github/workflows/build.yml`: compilación automática con GitHub Actions.
-- `.gitignore`: archivos temporales que no se guardan en Git.
+GitHub Actions genera:
+- `Kasumi2DSController.3dsx`: para abrir desde Homebrew Launcher.
+- `Kasumi2DSController.cia`: paquete instalable desde FBI.
+- `Kasumi2DSController.smdh`: metadatos e icono de la aplicación.
+
+El archivo CIA es para instalar la aplicación en tu propia Nintendo 2DS con el entorno homebrew ya configurado. No incluye firmware ni archivos del sistema de Nintendo.
 
 ## Compilar
 
-El proyecto requiere devkitARM y libctru de devkitPro. GitHub Actions intenta compilar el `.3dsx` al actualizar la rama `main`.
+El proyecto requiere devkitARM y libctru de devkitPro. GitHub Actions compila el programa y empaqueta el CIA usando makerom y bannertool.
 
 ## Estado y límites
 
