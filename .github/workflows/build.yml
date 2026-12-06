@@ -14,6 +14,11 @@ jobs:
       image: devkitpro/devkitarm:latest
 
     steps:
+      - name: Install packaging build dependencies
+        run: |
+          apt-get update
+          apt-get install -y cmake python3
+
       - name: Get source code
         uses: actions/checkout@v4
 
@@ -23,14 +28,67 @@ jobs:
           make -C /tmp/libctru/libctru
           make -C /tmp/libctru/libctru install
 
+      - name: Build makerom
+        run: |
+          git clone --depth 1 --recurse-submodules https://github.com/3DSGuy/Project_CTR.git /tmp/Project_CTR
+          make -C /tmp/Project_CTR/makerom deps
+          make -C /tmp/Project_CTR/makerom program
+          install -m 755 /tmp/Project_CTR/makerom/bin/makerom /usr/local/bin/makerom
+
+      - name: Build bannertool
+        run: |
+          git clone --depth 1 https://github.com/carstene1ns/3ds-bannertool.git /tmp/bannertool
+          cmake -S /tmp/bannertool -B /tmp/bannertool/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/bannertool/build --parallel
+          install -m 755 /tmp/bannertool/build/bannertool /usr/local/bin/bannertool
+
       - name: Compile 3DS application
         run: make
 
-      - name: Save 3DSX artifact
+      - name: Create banner assets
+        run: |
+          python3 - <<'PY'
+          import struct, zlib, wave
+          from pathlib import Path
+
+          def png(path, width, height, pixel):
+              raw = b''.join(b'\\x00' + b''.join(bytes(pixel(x, y)) for x in range(width)) for y in range(height))
+              def chunk(kind, data):
+                  return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data) & 0xffffffff)
+              data = b'\\x89PNG\\r\\n\\x1a\\n'
+              data += chunk(b'IHDR', struct.pack('>2I5B', width, height, 8, 2, 0, 0, 0))
+              data += chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b'')
+              Path(path).write_bytes(data)
+
+          def art(x, y):
+              # Simple original purple-and-white geometric Kasumi mark.
+              if 18 < x < 238 and 12 < y < 116:
+                  if abs(x - 128) < 9 or abs(y - 64) < 9:
+                      return (245, 242, 255)
+                  if ((x - 128) ** 2 + (y - 64) ** 2) < 43 ** 2:
+                      return (125, 78, 210)
+              return (30, 18, 55)
+
+          png('/tmp/kasumi-banner.png', 256, 128, art)
+          with wave.open('/tmp/kasumi-silence.wav', 'wb') as audio:
+              audio.setnchannels(1)
+              audio.setsampwidth(2)
+              audio.setframerate(22050)
+              audio.writeframes(b'\\x00\\x00' * 22050)
+          PY
+          bannertool makebanner -i /tmp/kasumi-banner.png -a /tmp/kasumi-silence.wav -o build/Kasumi2DSController.bnr
+
+      - name: Package installable CIA
+        run: |
+          arm-none-eabi-strip Kasumi2DSController.elf
+          makerom -f cia -o Kasumi2DSController.cia -rsf cia.rsf -target t -exefslogo -elf Kasumi2DSController.elf -icon Kasumi2DSController.smdh -banner build/Kasumi2DSController.bnr
+
+      - name: Save 3DSX and CIA artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Kasumi-2DS-Controller-3dsx
+          name: Kasumi-2DS-Controller-3dsx-and-cia
           path: |
             Kasumi2DSController.3dsx
             Kasumi2DSController.smdh
+            Kasumi2DSController.cia
           if-no-files-found: error
