@@ -1,0 +1,30 @@
+name: Build Kasumi 2DS Controller
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Compile 3DS application
+        run: make
+
+      - name: Save 3DSX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kasumi-2DS-Controller-3dsx
+          path: |
+            Kasumi2DSController.3dsx
+            Kasumi2DSController.smdh
+          if-no-files-found: warn
