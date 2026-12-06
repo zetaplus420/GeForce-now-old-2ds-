@@ -17,6 +17,9 @@ jobs:
       - name: Get source code
         uses: actions/checkout@v4
 
+      - name: Install Nintendo 3DS development libraries
+        run: dkp-pacman -Syu --noconfirm 3ds-dev
+
       - name: Compile 3DS application
         run: make
 
@@ -27,4 +30,4 @@ jobs:
           path: |
             Kasumi2DSController.3dsx
             Kasumi2DSController.smdh
-          if-no-files-found: warn
+          if-no-files-found: error
