@@ -17,8 +17,11 @@ jobs:
       - name: Get source code
         uses: actions/checkout@v4
 
-      - name: Install Nintendo 3DS development libraries
-        run: dkp-pacman -Syu --noconfirm 3ds-dev
+      - name: Build and install libctru from its official source
+        run: |
+          git clone --depth 1 https://github.com/devkitPro/libctru.git /tmp/libctru
+          make -C /tmp/libctru/libctru
+          make -C /tmp/libctru/libctru install
 
       - name: Compile 3DS application
         run: make
